@@ -1,5 +1,19 @@
 # DevOps with Kubernetes – Submissions
 
+## Prerrequisitos del clúster
+
+```bash
+k3d cluster create --port 8082:30080@agent:0 -p 8081:80@loadbalancer --agents 2
+
+# Carpeta para el volumen local de la todo app
+docker exec k3d-k3s-default-agent-0 mkdir -p /tmp/kube-todo
+docker exec k3d-k3s-default-agent-0 chmod 777 /tmp/kube-todo
+
+kubectl apply -f namespaces/
+kubectl apply -f volumes/todo-persistentvolume.yaml
+kubectl apply -f volumes/todo-persistentvolumeclaim.yaml
+```
+
 ## Exercises
 
 ### Chapter 2
@@ -22,3 +36,4 @@
 
 - [2.1](https://github.com/devscastellanos/KubernetesSubmissions/tree/2.1)
 - [2.2](https://github.com/devscastellanos/KubernetesSubmissions/tree/2.2)
+- [2.3](https://github.com/devscastellanos/KubernetesSubmissions/tree/2.3)
