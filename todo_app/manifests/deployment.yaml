@@ -19,10 +19,13 @@ spec:
             claimName: todo-claim
       containers:
         - name: todo-app
-          image: devscastellanos/todo-app:2.2.1
+          image: devscastellanos/todo-app:2.6
           env:
             - name: PORT
               value: "3000"
+          envFrom:
+            - configMapRef:
+                name: todo-config
           volumeMounts:
             - name: image-cache
-              mountPath: /usr/src/app/files
+              mountPath: /usr/src/app/files # debe coincidir con IMAGE_DIR

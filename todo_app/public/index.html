@@ -21,47 +21,49 @@
   <img src="/image" alt="Random image from Lorem Picsum">
 
   <form id="todo-form">
-    <input id="todo-input" type="text" maxlength="140"
-           placeholder="Enter a new todo (max 140 characters)" required>
+    <input id="todo-input" type="text" placeholder="Enter a new todo" required>
     <button type="submit">Send</button>
   </form>
-  <div class="counter"><span id="char-count">0</span>/140</div>
+    <div class="counter"><span id="char-count">0</span>/<span id="max-length"></span></div>
 
   <h2>Todos</h2>
   <ul id="todo-list"></ul>
 
   <footer>DevOps with Kubernetes 2026</footer>
 
-  <script>
+    <script>
     const form = document.getElementById('todo-form');
     const input = document.getElementById('todo-input');
     const list = document.getElementById('todo-list');
     const charCount = document.getElementById('char-count');
+    const maxLengthLabel = document.getElementById('max-length');
 
-    input.addEventListener('input', () => {
-      charCount.textContent = input.value.length;
-    });
+    let config;
 
     const renderTodos = (todos) => {
       list.innerHTML = '';
       todos.forEach((todo) => {
         const li = document.createElement('li');
-        li.textContent = todo.text; // textContent evita inyectar HTML
+        li.textContent = todo.text;
         list.appendChild(li);
       });
     };
 
     const loadTodos = async () => {
-      const res = await fetch('/todos');
+      const res = await fetch(config.todosUrl);
       renderTodos(await res.json());
     };
+
+    input.addEventListener('input', () => {
+      charCount.textContent = input.value.length;
+    });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const text = input.value.trim();
       if (!text) return;
 
-      const res = await fetch('/todos', {
+      const res = await fetch(config.todosUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text }),
@@ -77,7 +79,15 @@
       }
     });
 
-    loadTodos();
+    const init = async () => {
+      config = await (await fetch('/config')).json();
+      input.maxLength = config.maxTodoLength;
+      input.placeholder = `Enter a new todo (max ${config.maxTodoLength} characters)`;
+      maxLengthLabel.textContent = config.maxTodoLength;
+      loadTodos();
+    };
+
+    init();
   </script>
 </body>
 </html>

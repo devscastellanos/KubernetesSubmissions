@@ -39,3 +39,16 @@ docker exec k3d-k3s-default-agent-0 mkdir -p /tmp/kube-todo
 docker exec k3d-k3s-default-agent-0 chmod 777 /tmp/kube-todo
 kubectl apply -f ../volumes/
 ```
+
+## Configuración
+
+Toda la configuración llega por variables de entorno (sin valores por defecto en el código):
+
+| Variable           | Origen                  | Uso                                                         |
+| ------------------ | ----------------------- | ----------------------------------------------------------- |
+| `PORT`             | deployment              | Puerto del servidor                                         |
+| `IMAGE_URL`        | ConfigMap `todo-config` | Fuente de la imagen aleatoria                               |
+| `IMAGE_MAX_AGE_MS` | ConfigMap `todo-config` | Tiempo de vida de la imagen cacheada                        |
+| `IMAGE_DIR`        | ConfigMap `todo-config` | Carpeta del PV donde se cachea la imagen                    |
+| `TODOS_URL`        | ConfigMap `todo-config` | URL de la API de todos (entregada al frontend en `/config`) |
+| `TODO_MAX_LENGTH`  | ConfigMap `todo-config` | Longitud máxima de un todo (frontend y backend)             |

@@ -3,15 +3,27 @@ const fs = require("fs");
 const fsp = require("fs/promises");
 const path = require("path");
 
+const requireEnv = (name) => {
+  const value = process.env[name];
+  if (!value) {
+    console.error(`Missing required environment variable: ${name}`);
+    process.exit(1);
+  }
+  return value;
+};
+
+const PORT = requireEnv("PORT");
+const IMAGE_URL = requireEnv("IMAGE_URL");
+const IMAGE_DIR = requireEnv("IMAGE_DIR");
+const IMAGE_MAX_AGE_MS = Number(requireEnv("IMAGE_MAX_AGE_MS"));
+const TODOS_URL = requireEnv("TODOS_URL");
+const TODO_MAX_LENGTH = Number(requireEnv("TODO_MAX_LENGTH"));
+
+const IMAGE = path.join(IMAGE_DIR, "image.jpg");
+const META = path.join(IMAGE_DIR, "image-meta.json");
+
 const app = express();
-const PORT = process.env.PORT || 3000;
-
-const DIR = path.join(__dirname, "files");
-const IMAGE = path.join(DIR, "image.jpg");
-const META = path.join(DIR, "image-meta.json");
-const MAX_AGE_MS = 10 * 60 * 1000; // 10 minutos
-
-let fetching = null; // evita descargas duplicadas simultáneas
+let fetching = null;
 
 const readMeta = async () => {
   try {
@@ -24,12 +36,11 @@ const readMeta = async () => {
 const fetchImage = () => {
   if (fetching) return fetching;
   fetching = (async () => {
-    const res = await fetch("https://picsum.photos/1200");
-    if (!res.ok) throw new Error(`Picsum responded ${res.status}`);
+    const res = await fetch(IMAGE_URL);
+    if (!res.ok) throw new Error(`Image source responded ${res.status}`);
     const buffer = Buffer.from(await res.arrayBuffer());
 
-    await fsp.mkdir(DIR, { recursive: true });
-    // escribir en un temporal y renombrar: nunca se sirve una imagen a medias
+    await fsp.mkdir(IMAGE_DIR, { recursive: true });
     await fsp.writeFile(`${IMAGE}.tmp`, buffer);
     await fsp.rename(`${IMAGE}.tmp`, IMAGE);
     await fsp.writeFile(META, JSON.stringify({ fetchedAt: Date.now() }));
@@ -42,14 +53,18 @@ const fetchImage = () => {
 
 app.use(express.static(path.join(__dirname, "public")));
 
+// Configuración para el frontend (el navegador no puede leer env variables)
+app.get("/config", (req, res) => {
+  res.json({ todosUrl: TODOS_URL, maxTodoLength: TODO_MAX_LENGTH });
+});
+
 app.get("/image", async (req, res) => {
   try {
     const meta = await readMeta();
 
     if (!meta || !fs.existsSync(IMAGE)) {
-      await fetchImage(); // primera vez: hay que esperar la descarga
-    } else if (Date.now() - meta.fetchedAt > MAX_AGE_MS) {
-      // expiró: se sirve la vieja una vez más y se descarga la nueva en segundo plano
+      await fetchImage();
+    } else if (Date.now() - meta.fetchedAt > IMAGE_MAX_AGE_MS) {
       fetchImage().catch((err) => console.error(err.message));
     }
 
@@ -61,7 +76,6 @@ app.get("/image", async (req, res) => {
   }
 });
 
-// Solo para pruebas: tumba el contenedor para comprobar que la imagen persiste
 app.get("/shutdown", (req, res) => {
   res.send("Shutting down...");
   console.log("Shutdown requested");

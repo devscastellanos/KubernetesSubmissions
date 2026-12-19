@@ -1,12 +1,21 @@
 const express = require("express");
 const crypto = require("crypto");
 
-const app = express();
-const PORT = process.env.PORT || 3000;
+const requireEnv = (name) => {
+  const value = process.env[name];
+  if (!value) {
+    console.error(`Missing required environment variable: ${name}`);
+    process.exit(1);
+  }
+  return value;
+};
 
+const PORT = requireEnv("PORT");
+const TODO_MAX_LENGTH = Number(requireEnv("TODO_MAX_LENGTH"));
+
+const app = express();
 app.use(express.json());
 
-// En memoria por ahora (la base de datos llega más adelante)
 const todos = [
   { id: crypto.randomUUID(), text: "Learn Kubernetes basics", done: false },
   {
@@ -29,10 +38,11 @@ app.post("/todos", (req, res) => {
   const text = (req.body?.text || "").trim();
 
   if (!text) return res.status(400).json({ error: "Todo text is required" });
-  if (text.length > 140)
+  if (text.length > TODO_MAX_LENGTH) {
     return res
       .status(400)
-      .json({ error: "Todo must be 140 characters or less" });
+      .json({ error: `Todo must be ${TODO_MAX_LENGTH} characters or less` });
+  }
 
   const todo = { id: crypto.randomUUID(), text, done: false };
   todos.push(todo);
