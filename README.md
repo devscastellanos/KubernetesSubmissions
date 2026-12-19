@@ -15,6 +15,13 @@ kubectl apply -f volumes/todo-persistentvolumeclaim.yaml
 
 ```
 
+## Configuración
+
+`manifests/configmap.yaml` define:
+
+- `information.txt`: montado como archivo en `/usr/src/app/config/information.txt`
+- `MESSAGE`: inyectado como variable de entorno en el contenedor reader
+
 ## Exercises
 
 ### Chapter 2
@@ -39,3 +46,4 @@ kubectl apply -f volumes/todo-persistentvolumeclaim.yaml
 - [2.2](https://github.com/devscastellanos/KubernetesSubmissions/tree/2.2)
 - [2.3](https://github.com/devscastellanos/KubernetesSubmissions/tree/2.3)
 - [2.4](https://github.com/devscastellanos/KubernetesSubmissions/tree/2.4)
+- [2.5](https://github.com/devscastellanos/KubernetesSubmissions/tree/2.5/log_output)

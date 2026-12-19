@@ -6,15 +6,21 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const PINGPONG_URL =
   process.env.PINGPONG_URL || "http://ping-pong-svc:2345/pings";
+const MESSAGE = process.env.MESSAGE || "";
 const logFile = path.join(__dirname, "files", "log.txt");
+const infoFile = path.join(__dirname, "config", "information.txt");
+
+const readFileSafe = (filePath, fallback) => {
+  try {
+    return fs.readFileSync(filePath, "utf8").trim();
+  } catch {
+    return fallback;
+  }
+};
 
 const getLastLogLine = () => {
-  try {
-    const lines = fs.readFileSync(logFile, "utf8").trim().split("\n");
-    return lines[lines.length - 1];
-  } catch {
-    return "No logs yet";
-  }
+  const lines = readFileSafe(logFile, "No logs yet").split("\n");
+  return lines[lines.length - 1];
 };
 
 const getPongs = async () => {
@@ -30,7 +36,17 @@ const getPongs = async () => {
 
 app.get("/", async (req, res) => {
   const pongs = await getPongs();
-  res.type("text/plain").send(`${getLastLogLine()}.\nPing / Pongs: ${pongs}`);
+  // El archivo se lee en cada petición: así refleja cambios del ConfigMap sin reiniciar
+  const fileContent = readFileSafe(infoFile, "information.txt not found");
+
+  res
+    .type("text/plain")
+    .send(
+      `file content: ${fileContent}\n` +
+        `env variable: MESSAGE=${MESSAGE}\n` +
+        `${getLastLogLine()}.\n` +
+        `Ping / Pongs: ${pongs}`,
+    );
 });
 
 app.listen(PORT, () => {
