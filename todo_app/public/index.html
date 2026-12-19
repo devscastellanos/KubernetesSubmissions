@@ -28,26 +28,56 @@
   <div class="counter"><span id="char-count">0</span>/140</div>
 
   <h2>Todos</h2>
-  <ul id="todo-list">
-    <li>Learn Kubernetes basics</li>
-    <li>Deploy application to cluster</li>
-    <li>Configure persistent volumes</li>
-  </ul>
+  <ul id="todo-list"></ul>
 
   <footer>DevOps with Kubernetes 2026</footer>
 
   <script>
+    const form = document.getElementById('todo-form');
     const input = document.getElementById('todo-input');
+    const list = document.getElementById('todo-list');
     const charCount = document.getElementById('char-count');
 
     input.addEventListener('input', () => {
       charCount.textContent = input.value.length;
     });
 
-    // Por ahora el botón no envía nada (se implementa en ejercicios siguientes)
-    document.getElementById('todo-form').addEventListener('submit', (e) => {
+    const renderTodos = (todos) => {
+      list.innerHTML = '';
+      todos.forEach((todo) => {
+        const li = document.createElement('li');
+        li.textContent = todo.text; // textContent evita inyectar HTML
+        list.appendChild(li);
+      });
+    };
+
+    const loadTodos = async () => {
+      const res = await fetch('/todos');
+      renderTodos(await res.json());
+    };
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+
+      const res = await fetch('/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      });
+
+      if (res.ok) {
+        input.value = '';
+        charCount.textContent = 0;
+        loadTodos();
+      } else {
+        const { error } = await res.json();
+        alert(error);
+      }
     });
+
+    loadTodos();
   </script>
 </body>
 </html>
