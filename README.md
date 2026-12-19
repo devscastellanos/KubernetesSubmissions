@@ -48,3 +48,4 @@ kubectl apply -f volumes/todo-persistentvolumeclaim.yaml
 - [2.4](https://github.com/devscastellanos/KubernetesSubmissions/tree/2.4)
 - [2.5](https://github.com/devscastellanos/KubernetesSubmissions/tree/2.5/log_output)
 - [2.6](https://github.com/devscastellanos/KubernetesSubmissions/tree/2.6)
+- [2.7](https://github.com/devscastellanos/KubernetesSubmissions/tree/2.7/ping_pong)
