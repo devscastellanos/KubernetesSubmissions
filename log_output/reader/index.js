@@ -4,22 +4,33 @@ const path = require("path");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const dir = path.join(__dirname, "files");
+const PINGPONG_URL =
+  process.env.PINGPONG_URL || "http://ping-pong-svc:2345/pings";
+const logFile = path.join(__dirname, "files", "log.txt");
 
-const readFile = (name, fallback) => {
+const getLastLogLine = () => {
   try {
-    return fs.readFileSync(path.join(dir, name), "utf8");
+    const lines = fs.readFileSync(logFile, "utf8").trim().split("\n");
+    return lines[lines.length - 1];
   } catch {
-    return fallback;
+    return "No logs yet";
   }
 };
 
-app.get("/", (req, res) => {
-  const logLines = readFile("log.txt", "").trim().split("\n");
-  const lastLine = logLines[logLines.length - 1] || "No logs yet";
-  const pongs = readFile("pingpong.txt", "0").trim();
+const getPongs = async () => {
+  try {
+    const res = await fetch(PINGPONG_URL);
+    const data = await res.json();
+    return data.pongs;
+  } catch (err) {
+    console.error(`Could not reach ping-pong: ${err.message}`);
+    return "N/A";
+  }
+};
 
-  res.type("text/plain").send(`${lastLine}.\nPing / Pongs: ${pongs}`);
+app.get("/", async (req, res) => {
+  const pongs = await getPongs();
+  res.type("text/plain").send(`${getLastLogLine()}.\nPing / Pongs: ${pongs}`);
 });
 
 app.listen(PORT, () => {
