@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: todo-backend
-          image: devscastellanos/todo-backend:2.6
+          image: devscastellanos/todo-backend:2.8
           env:
             - name: PORT
               value: "3000"
@@ -24,3 +24,11 @@ spec:
                 configMapKeyRef:
                   name: todo-config
                   key: TODO_MAX_LENGTH
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: todo-db-secret
+                  key: POSTGRES_PASSWORD
+          envFrom:
+            - configMapRef:
+                name: todo-db-config

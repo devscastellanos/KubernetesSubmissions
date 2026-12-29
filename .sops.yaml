@@ -1,0 +1,4 @@
+creation_rules:
+  - path_regex: .*secret.*\.yaml$
+    encrypted_regex: ^(data|stringData)$
+    age: age18wpu4pmj9j5004p0hwqgcdn4cmcxqu9jkdqsan9w70spgq5t3u5qjcrqfq
